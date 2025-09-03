@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مكتب أور للخدمات الإلكترونية - الفحص الطبي لإجازة السوق</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo&display=swap" rel="stylesheet" />
+  <!-- Firebase SDK -->
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-analytics.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyAdHZFdLAqP1BHJSyxKX-LpCph4fxF1Iew",
+      authDomain: "smsss-1d83d.firebaseapp.com",
+      projectId: "smsss-1d83d",
+      storageBucket: "smsss-1d83d.firebasestorage.app",
+      messagingSenderId: "476564666812",
+      appId: "1:476564666812:web:5390037b3d596886fd93b9",
+      measurementId: "G-TJMPHRYBYL"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getFirestore(app);
+
+    // جعل الدوال متاحة عالمياً
+    window.firebaseApp = app;
+    window.firebaseDb = db;
+    window.firebaseAddDoc = addDoc;
+    window.firebaseCollection = collection;
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #f0f4f8;
+      margin: 0; padding: 0;
+      color: #2e3a59;
+    }
+    .container {
+      max-width: 700px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 5px;
+    }
+    .logo svg {
+      width: 180px;
+      height: 70px;
+    }
+    .logo text {
+      fill: none;
+      stroke: #3a5068;
+      stroke-width: 1.5;
+      font-size: 40px;
+      font-weight: bold;
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: drawLoop 6s ease-in-out infinite;
+    }
+    @keyframes drawLoop {
+      0% { stroke-dashoffset: 300; opacity: 0; }
+      10% { opacity: 1; }
+      50% { stroke-dashoffset: 0; opacity: 1; }
+      80% { opacity: 0; }
+      100% { stroke-dashoffset: 300; opacity: 0; }
+    }
+    .subtext {
+      text-align: center;
+      color: #5a6b8a;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .form-title {
+      text-align: center;
+      color: #3a5068;
+      font-size: 22px;
+      margin-bottom: 25px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e1e8f0;
+    }
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0 -10px 15px;
+    }
+    .form-group {
+      flex: 1 0 calc(50% - 20px);
+      margin: 0 10px 15px;
+      min-width: 250px;
+    }
+    .form-group-full {
+      flex: 1 0 calc(100% - 20px);
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #3a5068;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d1d9e6;
+      border-radius: 6px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #3a5068;
+      box-shadow: 0 0 0 2px rgba(58, 80, 104, 0.2);
+    }
+    .name-row {
+      display: flex;
+      gap: 10px;
+    }
+    .name-row .form-group {
+      flex: 1;
+      margin: 0;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      background: #3a5068;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background: #2a3e5c;
+    }
+    .notes-wrapper {
+      margin-top: 25px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #f9fafb;
+      text-align: center;
+    }
+    .highlight-red {
+      color: #d73833;
+      font-weight: bold;
+    }
+    #messageBox {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 30px 40px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      border-radius: 12px;
+      font-size: 18px;
+      color: #3a5068;
+      z-index: 1000;
+      display: none;
+      text-align: center;
+      width: 300px;
+    }
+    #spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3a5068;
+      border-radius: 50%;
+      width: 30px; height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+    @media (max-width: 600px) {
+      .form-group {
+        flex: 1 0 calc(100% - 20px);
+      }
+      .name-row {
+        flex-direction: column;
+        gap: 15px;
+      }
+      .container {
+        padding: 15px;
+        margin: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+        <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle">أور</text>
+      </svg>
+      <div class="subtext">مكتب أور للخدمات الإلكترونية</div>
+    </div>
+
+    <h2 class="form-title">التقديم على الفحص الطبي لإجازة السوق</h2>
+    
+    <form id="medicalForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="province">المحافظة</label>
+          <select id="province" required>
+            <option value="">اختر المحافظة</option>
+            <option value="بغداد">بغداد</option>
+            <option value="البصرة">البصرة</option>
+            <option value="نينوى">نينوى</option>
+            <option value="أربيل">أربيل</option>
+            <option value="السليمانية">السليمانية</option>
+            <option value="ذي قار">ذي قار</option>
+            <option value="الأنبار">الأنبار</option>
+            <option value="بابل">بابل</option>
+            <option value="كربلاء">كربلاء</option>
+            <option value="النجف">النجف</option>
+            <option value="واسط">واسط</option>
+            <option value="صلاح الدين">صلاح الدين</option>
+            <option value="ميسان">ميسان</option>
+            <option value="ديالى">ديالى</option>
+            <option value="دهوك">دهوك</option>
+            <option value="المثنى">المثنى</option>
+            <option value="القادسية">القادسية</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="appointmentTime">موعد الفحص</label>
+          <select id="appointmentTime" required>
+            <option value="">اختر موعد الفحص</option>
+            <option value="صباحي">صباحي</option>
+            <option value="مسائي">مسائي</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="appointmentDate">موعد تاريخ المراجعة</label>
+          <input type="date" id="appointmentDate" required>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group-full">
+          <label>الاسم الكامل</label>
+          <div class="name-row">
+            <div class="form-group">
+              <input type="text" placeholder="الاسم الأول" id="firstName" required>
+            </div>
+            <div class="form-group">
+              <input type="text" placeholder="الاسم الثاني" id="secondName" required>
+            </div>
+            <div class="form-group">
+              <input type="text" placeholder="الاسم الثالث" id="thirdName" required>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="gender">الجنس</label>
+          <select id="gender" required>
+            <option value="">اختر الجنس</option>
+            <option value="ذكر">ذكر</option>
+            <option value="أنثى">أنثى</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="phone">رقم الهاتف</label>
+          <input type="tel" id="phone" placeholder="07XXXXXXXX" required>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="purpose">الغرض من الفحص</label>
+          <select id="purpose" required>
+            <option value="">اختر الغرض من الفحص</option>
+            <option value="إجازة سياقة">إجازة سياقة</option>
+            <option value="تجديد إجازة السياقة">تجديد إجازة السياقة</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="unifiedNumber">رقم البطاقة الموحدة</label>
+          <input type="text" id="unifiedNumber" required>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="age">العمر</label>
+          <input type="number" id="age" min="18" max="100" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="maritalStatus">الحالة الاجتماعية</label>
+          <select id="maritalStatus" required>
+            <option value="">اختر الحالة الاجتماعية</option>
+            <option value="أعزب">أعزب</option>
+            <option value="متزوج">متزوج</option>
+            <option value="أرمل">أرمل</option>
+            <option value="مطلق">مطلق</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="education">التحصيل الدراسي</label>
+          <select id="education" required>
+            <option value="">اختر التحصيل الدراسي</option>
+            <option value="غير متعلم">غير متعلم</option>
+            <option value="ابتدائية">ابتدائية</option>
+            <option value="متوسطة">متوسطة</option>
+            <option value="إعدادية">إعدادية</option>
+            <option value="دبلوم">دبلوم</option>
+            <option value="بكالوريوس">بكالوريús</option>
+            <option value="ماجستير">ماجستير</option>
+            <option value="دكتوراه">دكتوراه</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="occupation">المهنة</label>
+          <select id="occupation" required>
+            <option value="">اختر المهنة</option>
+            <option value="متقاعد">متقاعد</option>
+            <option value="موظف">موظف</option>
+            <option value="طالب">طالب</option>
+            <option value="كاسب">كاسب</option>
+          </select>
+        </div>
+      </div>
+      
+      <button type="button" id="submitBtn">إرسال الطلب</button>
+    </form>
+
+    <div class="notes-wrapper">
+      <p>سيتم إرسال ملف الكشف بصيغة PDF عبر تطبيق الواتساب.</p>
+      <p>أجور العملية <span class="highlight-red">٥,٠٠٠ دينار عراقي</span>.</p>
+    </div>
+  </div>
+
+  <div id="messageBox">
+    <div id="spinner"></div>
+    <div id="messageText">جاري إرسال الطلب...</div>
+  </div>
+
+  <script>
+    const submitBtn = document.getElementById("submitBtn");
+    const messageBox = document.getElementById("messageBox");
+    const messageText = document.getElementById("messageText");
+    const spinner = document.getElementById("spinner");
+    const medicalForm = document.getElementById("medicalForm");
+
+    // اظهار رسالة
+    function showMessage(text, loading = false) {
+      messageText.textContent = text;
+      if (loading) {
+        spinner.style.display = "block";
+      } else {
+        spinner.style.display = "none";
+      }
+      messageBox.style.display = "block";
+    }
+    
+    function hideMessage() {
+      messageBox.style.display = "none";
+    }
+
+    // التحقق من صحة النموذج
+    function validateForm() {
+      const requiredFields = medicalForm.querySelectorAll('[required]');
+      let isValid = true;
+      
+      requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+          isValid = false;
+          field.style.borderColor = '#d73833';
+        } else {
+          field.style.borderColor = '#d1d9e6';
+        }
+      });
+      
+      // التحقق من صحة رقم الهاتف
+      const phoneField = document.getElementById('phone');
+      const phonePattern = /^07[0-9]{9}$/;
+      if (phoneField.value && !phonePattern.test(phoneField.value)) {
+        isValid = false;
+        phoneField.style.borderColor = '#d73833';
+        showMessage("رقم الهاتف غير صحيح. يجب أن يبدأ بـ 07 ويحتوي على 11 رقماً", false);
+        setTimeout(hideMessage, 3000);
+      }
+      
+      return isValid;
+    }
+
+    // ارسال البيانات إلى Firebase
+    async function sendDataToFirebase(formData) {
+      try {
+        // إضافة وثيقة جديدة إلى مجموعة "applications"
+        const docRef = await window.firebaseAddDoc(window.firebaseCollection(window.firebaseDb, "applications"), {
+          ...formData,
+          timestamp: new Date()
+        });
+        
+        console.log("Document written with ID: ", docRef.id);
+        return true;
+      } catch (e) {
+        console.error("Error adding document: ", e);
+        return false;
+      }
+    }
+
+    // ارسال البيانات
+    async function sendData() {
+      if (!validateForm()) {
+        showMessage("يرجى ملء جميع الحقول المطلوبة", false);
+        setTimeout(hideMessage, 3000);
+        return;
+      }
+      
+      showMessage("جاري إرسال الطلب...", true);
+      
+      // جمع البيانات من النموذج
+      const formData = {
+        province: document.getElementById('province').value,
+        appointmentTime: document.getElementById('appointmentTime').value,
+        appointmentDate: document.getElementById('appointmentDate').value,
+        firstName: document.getElementById('firstName').value,
+        secondName: document.getElementById('secondName').value,
+        thirdName: document.getElementById('thirdName').value,
+        gender: document.getElementById('gender').value,
+        phone: document.getElementById('phone').value,
+        purpose: document.getElementById('purpose').value,
+        unifiedNumber: document.getElementById('unifiedNumber').value,
+        age: document.getElementById('age').value,
+        maritalStatus: document.getElementById('maritalStatus').value,
+        education: document.getElementById('education').value,
+        occupation: document.getElementById('occupation').value
+      };
+      
+      // إرسال البيانات إلى Firebase
+      const isSuccess = await sendDataToFirebase(formData);
+      
+      if (isSuccess) {
+        showMessage("تم إرسال الطلب بنجاح. شكراً لك!", false);
+        medicalForm.reset();
+        setTimeout(() => {
+          hideMessage();
+        }, 3000);
+      } else {
+        showMessage("حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.", false);
+        setTimeout(() => {
+          hideMessage();
+        }, 3000);
+      }
+    }
+
+    submitBtn.addEventListener("click", sendData);
+  </script>
+</body>
+</html>
